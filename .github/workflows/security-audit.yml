@@ -1,0 +1,139 @@
+name: "Security Audit"
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+  schedule:
+    - cron: '0 6 * * *'  # Run daily at 6 AM
+
+jobs:
+  security-audit:
+    name: Security Audit
+    runs-on: ubuntu-latest
+    
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+      if: hashFiles('**/package-lock.json') != ''
+
+    - name: Install dependencies
+      run: |
+        if [ -f "package-lock.json" ]; then
+          npm ci
+        else
+          echo "No package-lock.json found, skipping npm install"
+        fi
+
+    - name: Run npm audit
+      run: |
+        if [ -f "package-lock.json" ]; then
+          npm audit --audit-level high --json > audit-results.json || true
+          npm audit --audit-level high
+        else
+          echo "No package-lock.json found, skipping npm audit"
+        fi
+      continue-on-error: true
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.x'
+
+    - name: Install Python security tools
+      run: |
+        python -m pip install --upgrade pip
+        pip install bandit safety
+
+    - name: Run Bandit security scan
+      run: |
+        if find . -name "*.py" -not -path "./.git/*" | grep -q .; then
+          bandit -r . -f json -o bandit-report.json || true
+          bandit -r . || true
+        else
+          echo "No Python files found, skipping Bandit scan"
+        fi
+      continue-on-error: true
+
+    - name: Check for secrets with TruffleHog
+      uses: trufflesecurity/trufflehog@main
+      with:
+        path: ./
+        base: main
+        head: HEAD
+        extra_args: --debug --only-verified
+
+    - name: Validate environment files
+      run: |
+        # Check for accidentally committed secrets
+        if find . -name ".env" -not -path "./.git/*" | grep -q .; then
+          echo "❌ Found .env files that should not be committed:"
+          find . -name ".env" -not -path "./.git/*"
+          exit 1
+        else
+          echo "✅ No .env files found in repository"
+        fi
+        
+        # Verify .env.example exists
+        if [ ! -f "config/project.env.example" ]; then
+          echo "⚠️  No config/project.env.example found"
+        else
+          echo "✅ Found config/project.env.example"
+        fi
+
+    - name: Check file permissions
+      run: |
+        echo "Checking for files with incorrect permissions..."
+        # Check for executable files that shouldn't be
+        find . -type f -perm -111 -not -path "./.git/*" -not -name "*.sh" | while read file; do
+          echo "⚠️  Executable file found: $file"
+        done
+        
+        # Check for overly permissive files
+        find . -type f -perm -006 -not -path "./.git/*" | while read file; do
+          echo "⚠️  World-writable file found: $file"
+        done
+
+    - name: Validate Git configuration
+      run: |
+        echo "Checking Git configuration..."
+        
+        # Check .gitignore exists and has common patterns
+        if [ ! -f ".gitignore" ]; then
+          echo "❌ No .gitignore file found"
+          exit 1
+        fi
+        
+        # Check for common sensitive patterns in .gitignore
+        patterns=("*.env" "*.key" "*.pem" "*.p12" "*.jks" "node_modules/" ".env.local")
+        for pattern in "${patterns[@]}"; do
+          if grep -q "$pattern" .gitignore; then
+            echo "✅ .gitignore contains: $pattern"
+          else
+            echo "⚠️  .gitignore missing pattern: $pattern"
+          fi
+        done
+
+    - name: Upload security artifacts
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: security-reports
+        path: |
+          audit-results.json
+          bandit-report.json
+        retention-days: 30

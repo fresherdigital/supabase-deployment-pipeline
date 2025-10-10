@@ -1,0 +1,31 @@
+# Global ownership - all files require review
+* @warrenleroux
+
+# Security-sensitive files require additional review
+SECURITY.md @warrenleroux
+.github/ @warrenleroux
+*.env.example @warrenleroux
+
+# Scripts require careful review for security
+scripts/ @warrenleroux
+*.sh @warrenleroux
+
+# Configuration files
+config/ @warrenleroux
+.gitignore @warrenleroux
+
+# Documentation
+README.md @warrenleroux
+docs/ @warrenleroux
+
+# GitHub workflows and CI/CD
+.github/workflows/ @warrenleroux
+.github/dependabot.yml @warrenleroux
+
+# Supabase-related configurations
+**/supabase/ @warrenleroux
+**/migrations/ @warrenleroux
+
+# Warp enterprise components
+warp-enterprise/ @warrenleroux
+warp-components/ @warrenleroux
