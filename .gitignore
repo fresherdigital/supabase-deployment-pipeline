@@ -1,0 +1,169 @@
+# Supabase Deployment Pipeline - Git Ignore
+
+# ========================================
+# ENVIRONMENT & SECRETS
+# ========================================
+# Never commit actual environment files
+*.env
+!*.env.example
+.env.local
+.env.*.local
+config/project.env
+config/environments/*.env
+secrets/
+*.key
+*.pem
+*.cert
+
+# ========================================
+# GENERATED & WORKING FILES
+# ========================================
+# Migration working directories (contain copies from source projects)
+original-migrations/
+fixed-migrations/
+backups/
+environments/*/
+test-data/
+
+# Analysis and reports
+analysis/*.log
+analysis/*.tmp
+analysis/*.diff
+analysis/reports/
+
+# Supabase working directories
+test-project/.supabase/
+test-project/supabase/.branches/
+test-project/supabase/.temp/
+.supabase/
+
+# ========================================
+# BUILD & DEPENDENCIES
+# ========================================
+node_modules/
+build/
+dist/
+output/
+*.tgz
+*.tar.gz
+
+# ========================================
+# LOGS & RUNTIME
+# ========================================
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+deployment-*.log
+validation-*.log
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+.lock-wscript
+
+# ========================================
+# TESTING & COVERAGE
+# ========================================
+coverage/
+.nyc_output/
+.jest/
+test-results/
+*.lcov
+
+# ========================================
+# OS & IDE FILES
+# ========================================
+# macOS
+.DS_Store
+.DS_Store?
+._*
+.AppleDouble
+.LSOverride
+.Spotlight-V100
+.Trashes
+.fseventsd
+.VolumeIcon.icns
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.tmp
+*.temp
+*.stackdump
+Desktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# IDE Files
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*.swn
+*~
+.project
+.metadata
+.classpath
+.settings/
+
+# ========================================
+# TEMPORARY & CACHE
+# ========================================
+tmp/
+temp/
+.tmp/
+.cache/
+*.cache
+.parcel-cache/
+.next/
+out/
+.nuxt/
+dist/
+.vuepress/dist
+
+# ========================================
+# PROJECT-SPECIFIC
+# ========================================
+# Backup files from scripts
+*.backup
+*.bak
+*.orig
+
+# Local development overrides
+local-*
+dev-*
+test-*
+
+# Documentation builds
+docs/_build/
+docs/.doctrees/
+
+# Workflow artifacts
+.github/workflows/*.log

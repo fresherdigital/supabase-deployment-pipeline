@@ -1,0 +1,32 @@
+# Global Enterprise Configuration
+name: "Global Enterprise Configuration"
+description: "Global configuration for multi-tenant enterprise deployment"
+
+variables:
+  ENTERPRISE_NAME: "Enterprise SaaS Platform"
+  ENTERPRISE_ID: "{{ENTERPRISE_ID}}"
+  DEPLOYMENT_REGION: "{{PRIMARY_REGION}}"
+  
+  # Environment Tiers
+  ENVIRONMENT_TIERS: |
+    development:
+      tier: "development"
+      isolation_level: "shared"
+      resource_limits:
+        cpu: "2 cores"
+        memory: "4GB"
+        storage: "50GB"
+    staging:
+      tier: "staging" 
+      isolation_level: "tenant_isolated"
+      resource_limits:
+        cpu: "4 cores"
+        memory: "8GB"
+        storage: "100GB"
+    production:
+      tier: "production"
+      isolation_level: "fully_isolated"
+      resource_limits:
+        cpu: "8 cores"
+        memory: "16GB"
+        storage: "500GB"
